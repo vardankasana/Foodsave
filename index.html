@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}</style>
+<title>FoodSave Pro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: sticky tab bar over one view at a time; the home view opens on a kitchen-scale readout. */
+:root{--bg:#f7f5f8;--card:#ffffff;--ink:#221b27;--mute:#675c6e;--line:#e4dde8;--leaf:#6b2f7f;--onleaf:#ffffff;--tint:#f1e8f5;--haldi:#ffa62b;--scale:#3d1a4a;--scaleink:#ffe3b0;--good:#17713d;--warn:#8a5a00;--bad:#b3261e;--warnbg:#fff0d1;--badbg:#fde5e3;--s1:#7b4bb3;--s2:#d97706;
+--fd:"Bricolage Grotesque","Trebuchet MS",sans-serif;--fb:Figtree,system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151118;--card:#1f1924;--ink:#f0eaf3;--mute:#b2a6ba;--line:#382e40;--leaf:#d5a6e6;--onleaf:#26102f;--tint:#33263c;--haldi:#ffa62b;--scale:#2c1536;--scaleink:#ffdc9e;--good:#6fcf97;--warn:#f5c65a;--bad:#ff8a80;--warnbg:#3b2b0b;--badbg:#401b18;--s1:#9d6fd6;--s2:#c96f00;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151118;--card:#1f1924;--ink:#f0eaf3;--mute:#b2a6ba;--line:#382e40;--leaf:#d5a6e6;--onleaf:#26102f;--tint:#33263c;--haldi:#ffa62b;--scale:#2c1536;--scaleink:#ffdc9e;--good:#6fcf97;--warn:#f5c65a;--bad:#ff8a80;--warnbg:#3b2b0b;--badbg:#401b18;--s1:#9d6fd6;--s2:#c96f00;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb)}
+.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:9}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px 4px}
+.brand b{font:800 1.3rem var(--fd);color:var(--leaf)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:8px 12px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-current="page"]{color:var(--ink);border-color:var(--haldi)}
+main{padding-block:24px 48px}
+section.view{display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800}h2{font-size:1.3rem}h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}a{color:var(--leaf)}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.grid,.three{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{display:block;font:600 1.6rem var(--fm);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:.88rem}
+.scale{background:var(--scale);color:var(--scaleink);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px;border-bottom:8px solid var(--haldi)}
+.scale .num{font:600 clamp(2.6rem,10vw,4.6rem)/1 var(--fm);font-variant-numeric:tabular-nums}
+.scale small{font-size:.92rem;opacity:.85}
+form,.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;min-width:0}
+label.check{flex-direction:row;align-items:center;gap:8px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px}
+textarea{font:500 .85rem/1.5 var(--fm);min-height:150px}
+button,.btn{font:700 .95rem var(--fb);background:var(--leaf);color:var(--onleaf);border:1px solid var(--leaf);border-radius:7px;padding:9px 14px;cursor:pointer;text-decoration:none}
+button.alt,.btn.alt{background:transparent;color:var(--leaf)}
+button.small{padding:3px 9px;font-size:.82rem}
+button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--haldi);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.78rem;font-weight:700;background:var(--tint)}
+.chip.bad{background:var(--badbg);color:var(--bad)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.good{color:var(--good)}
+.note{background:var(--warnbg);border-radius:8px;padding:10px 14px;font-size:.92rem}
+.verdict{border:2px solid var(--line);border-radius:8px;padding:12px 14px}
+.verdict.bad{border-color:var(--bad);background:var(--badbg)}.verdict.good{border-color:var(--good)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:14px;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}
+.bar em{font:500 .85rem var(--fm);font-style:normal}
+.chart{position:relative}.chart svg{width:100%;height:auto;display:block}.chart text{fill:var(--mute);font:500 11px var(--fm)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:.8rem;white-space:pre;z-index:5}
+.legend{display:flex;gap:14px;font-size:.85rem}.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:var(--s1)}.legend span+span::before{background:var(--s2)}
+.meter{height:14px;background:var(--tint);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--leaf)}
+details summary{cursor:pointer;font-weight:700}
+@media(min-width:761px){nav .wrap{flex-wrap:wrap}}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
+#toast button{background:var(--haldi);border-color:var(--haldi);color:#1c1500}
+@media(prefers-reduced-motion:no-preference){.meter i,.bar i{transition:width .4s}}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="wrap brand"><b>FoodSave Pro</b><button class="alt small" id="themeBtn" type="button">Light / dark</button></div>
+  <nav aria-label="Sections"><div class="wrap" id="tabs">
+    <a href="#home">Home</a><a href="#food">Today's food</a><a href="#progress">My progress</a><a href="#log">Waste log</a><a href="#insights">Insights</a><a href="#mess">Mess planner</a><a href="#pantry">Pantry</a><a href="#share">Share food</a><a href="#learn">Learn</a><a href="#profile">My profile</a><a href="#project">Project</a>
+  </div></nav>
+</header>
+
+<main class="wrap">
+<div class="note row" id="sampleBar" style="margin-bottom:18px" hidden><span>This page includes <b>simulated sample data</b> so you can see how it works. It is not a real measurement.</span><button class="small" id="removeSample" type="button">Remove sample data</button></div>
+<div class="note" id="storeBar" style="margin-bottom:18px" hidden>This browser is blocking storage, so entries will be lost when you close the page. Download a backup before leaving.</div>
+
+<section class="view" id="v-home">
+  <h1>Weigh it, see it, waste less.</h1>
+  <p>Track food waste at home or in a mess, plan cooking quantities, use food before it expires and screen surplus before offering it to others.</p>
+  <div class="scale"><small id="scaleLabel"></small><div class="num" id="scaleNum">0 g</div><small id="scaleSub"></small></div>
+  <div class="grid four" id="homeStats"></div>
+  <div class="card"><div class="row"><h2 style="margin-right:auto">Your progress</h2><a href="#progress">See details</a></div><p id="homeMsg"></p><div class="chart" id="homeChart"></div></div>
+  <div class="grid">
+    <div class="card"><h2>Do next</h2><ul id="todo"></ul></div>
+    <div class="card"><h2>Weekly goal</h2>
+      <label>Limit for this week (grams)<input type="number" id="goal" min="0" step="50"></label>
+      <div class="meter"><i id="goalBar" style="width:0"></i></div><p id="goalText" class="mute"></p></div>
+  </div>
+</section>
+
+<section class="view" id="v-progress" hidden>
+  <h1>My progress</h1>
+  <p id="progMsg"></p>
+  <div class="grid four" id="progStats"></div>
+  <div class="card"><h2>Average waste per logged day, by week</h2><p class="mute">Lower is better. The dashed line is your starting week. Only the last 12 weeks with entries are shown.</p><div class="chart" id="progChart"></div>
+    <div class="tw"><table><thead><tr><th>Week from</th><th>Days logged</th><th>Total</th><th>Average per day</th><th>Against start</th></tr></thead><tbody id="progBody"></tbody></table></div></div>
+  <div class="card"><h2>Milestones</h2><div class="grid three" id="badges"></div></div>
+</section>
+
+<section class="view" id="v-food" hidden>
+  <h1>Today's food</h1>
+  <p>See what others thought of a meal before you take it, then add your own rating.</p>
+  <p class="note" id="foodMode"></p>
+  <div class="card"><div class="row"><h2 style="margin-right:auto">Ratings for <span id="foodDay"></span></h2><button type="button" class="alt small" id="foodRefresh">Refresh</button></div><p class="mute" id="foodStatus" role="status"></p><div class="grid" id="foodList"></div>
+    <p class="mute">Ratings and tags come from users and are not verified. If you have an allergy or a health condition, check with mess staff. No warning does not mean a dish is suitable for you.</p></div>
+  <div class="card"><h2>Rate a dish</h2><form id="revForm">
+      <label>Meal<select id="vMeal"></select></label>
+      <label>Dish<input id="vDish" required maxlength="60" list="dishList" placeholder="Rajma chawal"><datalist id="dishList"></datalist></label>
+      <label>Rating<select id="vRating" required><option value="">Choose</option><option value="5">★★★★★ Great</option><option value="4">★★★★ Good</option><option value="3">★★★ Okay</option><option value="2">★★ Poor</option><option value="1">★ Bad</option></select></label>
+      <label>Name shown to others<input id="vName" maxlength="40" placeholder="Anonymous"></label>
+      <label style="grid-column:1/-1">Comment<input id="vComment" maxlength="280" placeholder="How was the taste, freshness and quantity?"></label>
+      <div class="row" id="vTags" style="grid-column:1/-1"><span class="mute">This dish has:</span></div>
+      <button type="submit" id="revSend">Post rating</button></form>
+    <p class="mute">Be respectful and leave out personal details. You can rate each dish once per meal per day.</p></div>
+  <p class="mute">A student project for Bennett University. It is not an official university or mess service.</p>
+</section>
+
+<section class="view" id="v-profile" hidden>
+  <h1>My profile</h1>
+  <p>Used to show cautions next to dishes. Your health details stay in this browser and are never posted with your ratings.</p>
+  <div class="card"><div class="fields">
+      <label>Nickname<input id="uName" maxlength="40"></label>
+      <label>Do you have diabetes or need to limit sugar?<select id="uSugar"><option value="">Prefer not to say</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Food preference<select id="uDiet"><option value="">Not set</option><option value="nonveg">Non-vegetarian</option><option value="veg">Vegetarian</option><option value="vegan">Vegan</option><option value="jain">Jain</option></select></label></div>
+    <div class="row" id="uAllergy"><span class="mute">Avoid:</span></div>
+    <p id="profSummary" role="status"></p></div>
+  <p class="note">This is not medical advice. Rice, roti and other starchy foods also affect blood sugar, even when no sweet warning appears. Follow your doctor's or dietitian's plan.</p>
+</section>
+
+<section class="view" id="v-log" hidden>
+  <h1>Waste log</h1>
+  <div class="card"><h2 id="recTitle">Add a record</h2>
+    <form id="recForm">
+      <label>Date<input type="date" id="rDate" required></label>
+      <label>Meal<select id="rMeal"></select></label>
+      <label>Food<select id="rCat"></select></label>
+      <label>Grams<input type="number" id="rGrams" min="0" max="1000000" step="1" required></label>
+      <label>Evidence<select id="rEv"></select></label>
+      <label>Reason<select id="rReason"></select></label>
+      <label>Type<select id="rKind"><option value="avoidable">Avoidable (was edible)</option><option value="inedible">Inedible (peels, bones)</option></select></label>
+      <label>Note<input id="rNote" maxlength="120"></label>
+      <button type="submit" id="recSave">Add record</button>
+      <button type="button" class="alt" id="recCancel" hidden>Cancel edit</button>
+    </form>
+    <div class="row"><span class="mute">Quick add using the date and options above:</span><span class="row" id="quick"></span><button type="button" class="alt small" id="zeroDay">Nothing wasted today</button></div>
+  </div>
+  <div class="card"><div class="row"><h2 style="margin-right:auto">Entries <span id="recCount" class="chip"></span></h2>
+    <button type="button" class="alt small" id="csvOut">Download CSV</button>
+    <label class="btn alt" style="padding:3px 9px;font-size:.82rem">Import CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
+    <button type="button" class="alt small" id="loadSample">Load sample data</button></div>
+    <div class="fields"><label>Search<input id="fSearch" placeholder="food, reason, note"></label><label>Evidence<select id="fEv"></select></label></div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>Grams</th><th>Evidence</th><th>Reason</th><th>Type</th><th>Note</th><th>Actions</th></tr></thead><tbody id="recBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="view" id="v-insights" hidden>
+  <h1>Insights</h1>
+  <div class="card"><div class="fields"><label>Data shown<select id="scope"><option value="auto">Automatic (real data first)</option><option value="real">Measured + estimated</option><option value="measured">Measured only</option><option value="sim">Simulated only</option><option value="all">Everything (mixed)</option></select></label>
+    <label>Period<select id="period"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><p class="mute" id="scopeNote"></p></div>
+  <div class="grid four" id="insStats"></div>
+  <div class="card"><h2>Daily waste (grams)</h2><div class="chart" id="trend"></div><details><summary>View as table</summary><div class="tw" id="trendTable"></div></details></div>
+  <div class="grid"><div class="card"><h2>By food</h2><div class="bars" id="byCat"></div></div><div class="card"><h2>By reason</h2><div class="bars" id="byReason"></div></div><div class="card"><h2>By meal</h2><div class="bars" id="byMeal"></div></div><div class="card"><h2>By evidence</h2><div class="bars" id="byEv"></div></div></div>
+  <div class="card"><h2>Suggested actions</h2><ul id="advice"></ul></div>
+  <div class="card"><h2>Before and after an intervention</h2><p class="mute">Pick the date you changed something, such as a smaller first serving. Each side uses the average per logged day in the data shown above.</p>
+    <div class="fields"><label>Change started on<input type="date" id="cutDate"></label></div><div id="compare"></div></div>
+  <div class="card"><h2>Cost and climate estimate</h2><p class="mute">Prices are placeholder assumptions, so replace them with your own. The emission factor is a rough global ratio from FAO's 3.3 billion t CO₂e for 1.3 billion t of wasted food (about 2.5). It is not specific to any dish. Only avoidable waste is costed.</p>
+    <div class="fields" id="prices"></div><div class="grid three" id="impact"></div></div>
+  <div class="card"><h2>Evidence report</h2><div class="row"><button type="button" id="makeReport">Create report</button><button type="button" class="alt" id="copyReport">Copy</button><button type="button" class="alt" id="dlReport">Download .md</button></div><textarea id="report" aria-label="Report text" placeholder="Your report appears here."></textarea></div>
+</section>
+
+<section class="view" id="v-mess" hidden>
+  <h1>Mess planner</h1>
+  <p>For kitchens serving many people. Log each meal, then use past attendance to decide how much to cook.</p>
+  <div class="card"><h2>Log a meal service</h2>
+    <form id="messForm">
+      <label>Date<input type="date" id="mDate" required></label><label>Meal<select id="mMeal"></select></label>
+      <label>Diners served<input type="number" id="mDiners" min="1" required></label>
+      <label>Food prepared (kg)<input type="number" id="mPrep" min="0.1" step="0.1" required></label>
+      <label>Unserved leftover (kg)<input type="number" id="mLeft" min="0" step="0.1" required></label>
+      <label>Leftover safely reused or donated (kg)<input type="number" id="mSaved" min="0" step="0.1" value="0" required></label>
+      <label>Plate waste (kg)<input type="number" id="mPlate" min="0" step="0.1" required></label>
+      <label>Evidence<select id="mEv"></select></label>
+      <button type="submit" id="messSave">Add meal</button><button type="button" class="alt" id="messCancel" hidden>Cancel edit</button>
+    </form><p id="messErr" class="chip bad" hidden></p></div>
+  <div class="grid four" id="messStats"></div>
+  <div class="card"><h2>Waste per meal service (kg)</h2><div class="legend"><span>Plate waste</span><span>Leftover not saved</span></div><div class="chart" id="messChart"></div>
+    <div class="row"><button type="button" class="alt small" id="messCsv">Download CSV</button></div><div class="tw"><table><thead><tr><th>Date</th><th>Meal</th><th>Diners</th><th>Prepared</th><th>Leftover</th><th>Saved</th><th>Plate</th><th>Plate g/diner</th><th>Evidence</th><th>Action</th></tr></thead><tbody id="messBody"></tbody></table></div></div>
+  <div class="card"><h2>How much to cook</h2><p class="mute">Portion sizes are cooked-weight starting assumptions. Adjust them to what your kitchen actually serves, and keep enough food for everyone.</p>
+    <div class="fields"><label>Meal date<input type="date" id="pDate"></label><label>Meal<select id="pMeal"></select></label><label>Expected diners<input type="number" id="pDiners" min="0" value="100"></label><label>Safety buffer (%)<input type="number" id="pBuffer" min="0" max="50" value="5"></label></div>
+    <div class="row"><button type="button" class="alt" id="useForecast">Use forecast</button><span class="mute" id="forecast"></span></div>
+    <div class="tw"><table><thead><tr><th>Dish</th><th>Grams per person</th><th>Cook (kg)</th></tr></thead><tbody id="planBody"></tbody><tfoot><tr><th>Total</th><th></th><th id="planTotal"></th></tr></tfoot></table></div></div>
+</section>
+
+<section class="view" id="v-pantry" hidden>
+  <h1>Pantry: use first</h1>
+  <p>List what you have. Items closest to their date appear at the top.</p>
+  <div class="card"><form id="panForm"><label>Item<input id="iName" required maxlength="60"></label><label>Quantity<input id="iQty" maxlength="30" placeholder="500 g"></label><label>Use by<input type="date" id="iDate" required></label><label>Stored in<select id="iPlace"><option>Fridge</option><option>Freezer</option><option>Shelf</option></select></label><button type="submit">Add item</button></form>
+    <div class="tw"><table><thead><tr><th>Item</th><th>Quantity</th><th>Use by</th><th>Place</th><th>Status</th><th>Actions</th></tr></thead><tbody id="panBody"></tbody></table></div>
+    <p class="mute">A passed use-by date means do not eat it. A best-before date is about quality, so follow the label.</p></div>
+  <div class="card"><h2>Leftover ideas</h2><p class="mute">Choose what you have. Only use leftovers that were stored safely.</p><div class="row" id="ingr"></div><ul id="recipes"></ul></div>
+</section>
+
+<section class="view" id="v-share" hidden>
+  <h1>Share surplus food safely</h1>
+  <p>A cautious first screen before you contact a food recovery group. The group makes the final decision, and passing here does not certify food as safe.</p>
+  <div class="card"><h2>Safety screen</h2><div class="fields">
+    <label>Food type<select id="sType"><option value="cooked">Cooked or perishable</option><option value="packed">Sealed packaged food</option></select></label>
+    <label data-for="cooked">Total hours outside fridge or hot holding<input type="number" id="sRoom" min="0" step="0.25" value="0.5"></label>
+    <label data-for="cooked">Days in fridge<input type="number" id="sDays" min="0" value="0"></label>
+    <label data-for="packed" hidden>Label expiry date<input type="date" id="sExp"></label></div>
+    <label class="check" data-for="cooked"><input type="checkbox" id="sHot">Weather or room above 32 °C</label>
+    <label class="check"><input type="checkbox" id="sPlate">It was served on plates or partly eaten</label>
+    <label class="check"><input type="checkbox" id="sSpoil">Off smell, mould, swelling or damaged packaging</label>
+    <div class="verdict" id="verdict" role="status"></div>
+    <p class="mute">Time limits follow USDA guidance: refrigerate within 2 hours, or 1 hour in heat above 90 °F (32 °C), and keep leftovers 3 to 4 days. This tool uses 3 days. <a href="https://www.fsis.usda.gov/es/node/3288" target="_blank" rel="noopener">USDA leftovers guidance</a></p></div>
+  <div class="card"><h2>Write the pickup request</h2><div class="fields"><label>Food<input id="dFood" placeholder="Vegetable pulao"></label><label>Amount<input id="dQty" placeholder="8 kg, about 25 servings"></label><label>Prepared at<input id="dTime" type="datetime-local"></label><label>Stored how<input id="dStore" placeholder="Covered, refrigerated"></label><label>Pickup address<input id="dPlace"></label><label>Contact<input id="dContact"></label><label>Allergens<input id="dAllergy" placeholder="Dairy, nuts"></label></div>
+    <div class="row"><button type="button" id="copyMsg">Copy message</button></div><textarea id="dMsg" readonly aria-label="Pickup request message"></textarea><p class="mute">These details are not saved or sent. You copy and send the message yourself.</p></div>
+  <div class="card"><h2>Where to look in India</h2><p>FSSAI's Save Food, Share Food material names groups including No Food Waste, India Food Banking Network, Robin Hood Army, Feeding India and Roti Bank. Check that a group is active in your city and ask what it accepts.</p>
+    <ul><li><a href="https://eastregion.fssai.gov.in/Save-Food-Share-Food.php" target="_blank" rel="noopener">FSSAI: Save Food, Share Food</a></li><li><a href="https://fssai.gov.in/upload/knowledge_hub/696995b34c094e60f8Indian%20Food%20Sharing%20Alliance.pdf" target="_blank" rel="noopener">Indian Food Sharing Alliance document</a></li><li><a href="https://www.fssai.gov.in/upload/uploadfiles/files/Press_Release_Gazette_Notification_Surplus_Food_06_08_2019.pdf" target="_blank" rel="noopener">Surplus food regulations, 2019 (press release)</a></li></ul></div>
+</section>
+
+<section class="view" id="v-learn" hidden>
+  <h1>Learn</h1>
+  <div class="grid four"><div class="card stat"><b>55 kg</b><span>India, household estimate per person, 2022</span></div><div class="card stat"><b>79 kg</b><span>World, household average per person</span></div><div class="card stat"><b>1.05 bn t</b><span>Wasted by households, food service and retail</span></div><div class="card stat"><b>8–10%</b><span>Share of global greenhouse gas emissions linked to wasted food</span></div></div>
+  <div class="grid"><div class="card"><h2>Where it is wasted, 2022</h2><div class="bars" id="sectors"></div><p class="mute">Million tonnes, including inedible parts. A further 13% of food is lost between harvest and retail (FAO).</p></div>
+    <div class="card"><h2>What to do with surplus</h2><ol><li><b>Prevent it.</b> Plan, take small portions, store well.</li><li><b>Eat it later.</b> Chill promptly and reuse safely.</li><li><b>Share it.</b> Only safe, untouched food.</li><li><b>Animal feed.</b> Only where local rules and a vet allow.</li><li><b>Compost or biogas.</b> For scraps and inedible parts.</li><li><b>Landfill.</b> The last option.</li></ol></div></div>
+  <div class="card"><h2>Household scenario estimator</h2><div class="fields"><label>People<input type="number" id="eP" min="1" value="4"></label><label>Days<select id="eD"><option>1</option><option>7</option><option selected>30</option><option>365</option></select></label><label>Hypothetical reduction: <span id="eRv"></span><input type="range" id="eR" min="0" max="50" step="5" value="20"></label></div>
+    <div class="grid three" id="eOut"></div><p class="mute">people × 55 kg × days ÷ 365. This is a national household average that includes inedible parts, so not all of it is avoidable. It does not measure your home or any hostel mess.</p></div>
+  <div class="grid"><div class="card"><h2>Compost basics</h2><p><b>Usually fine:</b> fruit and vegetable peels, tea leaves, coffee grounds, eggshells, mixed with dry leaves or plain cardboard.</p><p><b>Keep out of a simple home bin:</b> meat, fish, dairy, oily food and pet waste.</p><p class="mute">Keep it moist like a wrung-out cloth and turn it for air. A bad smell usually means it needs more dry material.</p></div>
+    <div class="card"><h2>Storage habits</h2><ul><li>Put the oldest items in front.</li><li>Cool leftovers in shallow containers and refrigerate within 2 hours.</li><li>Label containers with the date.</li><li>Freeze what you will not eat within 3 days.</li><li>When in doubt, throw it out.</li></ul></div></div>
+  <div class="card"><h2>Quiz</h2><div id="quiz"></div></div>
+  <div class="card"><h2>Sources</h2><ul><li><a href="https://wedocs.unep.org/bitstream/handle/20.500.11822/45275/Food-Waste-Index-2024-key-messages.pdf" target="_blank" rel="noopener">UNEP Food Waste Index 2024, key messages</a></li><li><a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener">UNEP Food Waste Index Report 2024</a></li><li><a href="https://sansad.in/getFile/loksabhaquestions/annex/185/AU1685_cA8Ywa.pdf?source=pqals" target="_blank" rel="noopener">Lok Sabha response, 30 July 2025</a></li><li><a href="https://www.unep.org/topics/chemicals-and-pollution-action/circularity-sectors/food-and-food-waste" target="_blank" rel="noopener">UNEP: food loss and waste</a></li><li><a href="https://unep.org/news-and-stories/press-release/food-waste-harms-climate-water-land-and-biodiversity-new-fao-report" target="_blank" rel="noopener">FAO food wastage footprint, 2013</a></li></ul></div>
+</section>
+
+<section class="view" id="v-project" hidden>
+  <h1>About the project</h1>
+  <div class="grid"><div class="card"><h2>FoodSave, SDG target 12.3</h2><p><b>Problem:</b> food waste is hard to manage without measurement and feedback.</p><p><b>Prototype:</b> a browser tool for logging, analysis, kitchen planning, pantry tracking and surplus screening.</p><p><b>Method:</b> secondary research, software development and simulated tests, plus optional real measurements.</p></div>
+    <div class="card"><h2>BU100 reading links</h2><ul><li><b>Factfulness:</b> check what a national statistic does and does not describe.</li><li><b>The Scout Mindset:</b> keep evidence labels honest, even when results disappoint.</li><li><b>Superforecasting:</b> forecast attendance, then compare it with what happened.</li></ul></div></div>
+  <div class="card"><h2>Limitations</h2><ul><li>No real hostel measurement is included and no reduction impact has been validated.</li><li>A before and after difference can come from menus, attendance or exams, not only your change.</li><li>Cost, emissions and portion figures are assumptions.</li><li>Logs and profile stay in this browser. Only meal ratings can be shared, and only after the shared database is set up.</li><li>Ratings are not verified as coming from Bennett students.</li></ul></div>
+  <div class="card"><h2>Suggested 7-day pilot</h2><ol><li>Weigh waste daily for a week and mark it measured.</li><li>Find the largest food and reason.</li><li>Write down one prediction.</li><li>Change one thing.</li><li>Measure another week.</li><li>Compare the two periods in Insights.</li><li>Report what happened and what else could explain it.</li></ol></div>
+  <div class="card"><div class="row"><h2 style="margin-right:auto">Self-test results</h2><span class="chip" id="testSum"></span><button type="button" class="alt small" id="dlTests">Download results</button></div><p class="mute">These run in your browser every time the page opens. They check calculations, not buttons or layout.</p><div class="tw"><table><thead><tr><th>Test</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="testBody"></tbody></table></div></div>
+  <div class="card"><h2>Your data</h2><div class="row"><button type="button" id="backup">Download backup</button><label class="btn alt">Restore backup<input type="file" id="restore" accept=".json,application/json" hidden></label></div></div>
+</section>
+<div class="card" id="fallback" hidden><h3>Saving is unavailable here. Copy this text into a file.</h3><textarea id="fallbackText" readonly></textarea></div>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button" class="small" hidden>Undo</button></div>
+
+<script>
+"use strict";
+/* Shared ratings: paste your Supabase project URL and PUBLISHABLE key. Never put a secret key here. */
+const SHARED={url:"https://wqaipfruhyzpkeyciird.supabase.co",key:"sb_publishable_hPjNk_aV9auFUuMuZhrJEQ_6_GYZ2m9"};
+const $=id=>document.getElementById(id);
+const CATS=["Rice","Roti / Bread","Vegetables","Dal","Fruit","Other"];
+const MEALS=["Breakfast","Lunch","Snack","Dinner"];
+const REASONS=["Leftovers","Over-serving","Over-cooking","Did not like it","Spoilage","Peels / trimmings","Other / unknown"];
+const EV={measured:"Measured (scale)",estimated:"Estimated (not weighed)",sim:"Simulated"};
+const DISHES=[["Rice",180],["Roti / Bread",100],["Dal",150],["Vegetables",120]];
+
+/* ---------- pure calculations ---------- */
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const estimate=(people,days)=>people*55*days/365;
+const reduction=(kg,pct)=>kg*pct/100;
+const planKg=(diners,grams,buffer)=>diners*grams*(1+buffer/100)/1000;
+const dayNum=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
+const fromNum=n=>new Date(n*864e5).toISOString().slice(0,10);
+const today=()=>{const d=new Date();return fromNum(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&fromNum(dayNum(s))===s;
+const group=(a,key)=>a.reduce((o,r)=>(o[r[key]]=(o[r[key]]||0)+r.grams,o),{});
+const perDay=a=>{const n=new Set(a.map(r=>r.date)).size;return n?sum(a,r=>r.grams)/n:0};
+function compareAt(a,cut){const b=a.filter(r=>r.date<cut),c=a.filter(r=>r.date>=cut);const n=x=>new Set(x.map(r=>r.date)).size;
+  const before=perDay(b),after=perDay(c);return{before,after,nb:n(b),na:n(c),change:before&&n(c)?(after-before)/before*100:null}}
+function streak(a,now){const s=new Set(a.map(r=>r.date));let d=dayNum(now),k=0;if(!s.has(now))d--;while(s.has(fromNum(d))){k++;d--}return k}
+const weekStart=s=>{const n=dayNum(s);return fromNum(n-((n+3)%7))};
+function weekly(a){const w={};for(const r of a){const k=weekStart(r.date),o=w[k]||(w[k]={week:k,total:0,set:new Set()});o.total+=r.grams;o.set.add(r.date)}
+  return Object.values(w).sort((x,y)=>x.week.localeCompare(y.week)).map(o=>({week:o.week,total:o.total,days:o.set.size,avg:o.total/o.set.size}))}
+/* A week counts for comparison only with 3 or more logged days. */
+function progress(a){const all=weekly(a),full=all.filter(w=>w.days>=3),base=full[0]||null,last=full.length>1?full[full.length-1]:null,prev=full.length>1?full[full.length-2]:null;
+  const pct=(x,y)=>x&&y&&y.avg?(x.avg-y.avg)/y.avg*100:null;let run=0;for(let i=full.length-1;i>0&&full[i].avg<full[i-1].avg;i--)run++;
+  return{all,full,base,last,prev,sinceStart:pct(last,base),sincePrev:pct(last,prev),best:full.length?full.reduce((m,w)=>w.avg<m.avg?w:m):null,run}}
+const messWaste=m=>m.plate+m.left-m.saved;
+function messError(m){if(!(m.diners>=1&&m.prep>0)||[m.left,m.saved,m.plate].some(v=>!(v>=0)))return"Enter diners, food prepared and non-negative weights.";
+  if(m.saved>m.left)return"Saved food cannot be more than the unserved leftover.";if(m.left+m.plate>m.prep+1e-9)return"Leftover plus plate waste cannot be more than food prepared.";return""}
+function forecast(logs,meal,date){const past=logs.filter(m=>m.meal===meal&&m.date<date).sort((a,b)=>b.date.localeCompare(a.date));
+  const wd=dayNum(date)%7;let use=past.filter(m=>dayNum(m.date)%7===wd).slice(0,4),basis="services on the same weekday";
+  if(use.length<2){use=past.slice(0,7);basis="recent "+meal.toLowerCase()+" services"}
+  return use.length?{diners:Math.round(sum(use,m=>m.diners)/use.length),n:use.length,basis}:null}
+const expiryState=(date,now)=>{const d=dayNum(date)-dayNum(now);return d<0?["bad","Past date"]:d<=2?["warn","Use first"]:d<=7?["","This week"]:["good","Later"]};
+function screen(s,now){const no=r=>({ok:false,why:r});
+  if(s.plate)return no("Plate leftovers should not be donated.");if(s.spoil)return no("It shows signs of spoilage or damage.");
+  if(s.type==="packed"){if(!s.exp)return no("Enter the label expiry date.");return s.exp<now?no("The expiry date has passed."):{ok:true,why:"Sealed and in date."}}
+  if(!(s.room>=0&&s.days>=0))return no("Enter the hours and days.");const lim=s.hot?1:2;
+  if(s.room>lim)return no(`It was unchilled for more than ${lim} hour${lim>1?"s":""}.`);if(s.days>3)return no("It has been refrigerated for more than 3 days.");
+  return{ok:true,why:"Within the time limits used here."}}
+const csvCell=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCsv=rows=>rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+function parseCsv(t){const out=[];let row=[],c="",q=false;t=t.replace(/^﻿/,"");
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===","){row.push(c);c=""}else if(ch==="\n"){row.push(c.replace(/\r$/,""));out.push(row);row=[];c=""}else c+=ch}
+  if(c||row.length){row.push(c.replace(/\r$/,""));out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+const num=(v,max=1e6)=>{const n=Number(v);return String(v).trim()!==""&&Number.isFinite(n)&&n>=0&&n<=max?n:null};
+const str=(v,n=120)=>String(v??"").slice(0,n);
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const cleanRec=r=>{const g=num(r.grams);if(g===null||!validDate(r.date))return null;
+  return{id:uid(),date:r.date,meal:MEALS.includes(r.meal)?r.meal:"Lunch",cat:CATS.includes(r.cat)||r.cat==="No waste"?r.cat:"Other",grams:g,evidence:EV[r.evidence]?r.evidence:"estimated",reason:REASONS.includes(r.reason)||r.reason==="None"?r.reason:"Other / unknown",kind:r.kind==="inedible"?"inedible":"avoidable",note:str(r.note),edited:r.edited===true}};
+function csvToRecords(text){const rows=parseCsv(text);if(rows.length<2)return{recs:[],skipped:0};
+  const h=rows[0].map(x=>x.trim().toLowerCase());const col=(...n)=>h.findIndex(x=>n.some(k=>x.startsWith(k)));
+  const ix={date:col("date"),meal:col("meal"),cat:col("food","categor"),grams:col("gram","quantity","waste"),evidence:col("evidence"),reason:col("reason"),kind:col("type","kind"),note:col("note")};
+  const recs=[];let skipped=0;for(const r of rows.slice(1)){const o={};for(const k in ix)o[k]=ix[k]<0?"":(r[ix[k]]??"").trim().replace(/^'(?=[=+\-@])/,"");
+    const e=o.evidence.toLowerCase();o.evidence=/sim/.test(e)?"sim":/^measured/.test(e)?"measured":"estimated";o.kind=o.kind.toLowerCase();
+    const c=ix.date>=0&&ix.grams>=0?cleanRec(o):null;c?recs.push(c):skipped++}
+  return{recs,skipped}}
+
+const TAGS={sweet:"Sugar / sweet",dairy:"Dairy",nuts:"Nuts",gluten:"Gluten",nonveg:"Non-veg",spicy:"Very spicy"};
+const ALLERGY=["dairy","nuts","gluten"];
+const looksSweet=d=>/\b(sweets?|gulab jamun|kheer|halwa|jalebi|ladd?oo|ras ?gulla|rasmalai|barfi|payasam|ice ?cream|custard|cake|pastry)\b/i.test(d.replace(/sweet (potato|corn|lime)/gi,""));
+function dishWarnings(u,tags,dish){const w=[];if(u.sugar==="yes"&&(tags.includes("sweet")||looksSweet(dish)))w.push("May be high in sugar");
+  for(const a of u.avoid)if(tags.includes(a))w.push("Tagged "+TAGS[a].toLowerCase());
+  if(["veg","vegan","jain"].includes(u.diet)&&tags.includes("nonveg"))w.push("Tagged non-veg");if(u.diet==="vegan"&&tags.includes("dairy")&&!u.avoid.includes("dairy"))w.push("Tagged dairy");return w}
+function summarise(list){const m={};for(const r of list){const k=r.meal+"|"+r.dish.trim().toLowerCase(),o=m[k]||(m[k]={meal:r.meal,dish:r.dish.trim(),n:0,total:0,tags:new Set(),comments:[]});
+    o.n++;o.total+=r.rating;r.tags.forEach(t=>o.tags.add(t));if(r.comment)o.comments.push({name:r.name,text:r.comment,rating:r.rating})}
+  return Object.values(m).map(o=>({...o,avg:o.total/o.n,tags:[...o.tags]})).sort((a,b)=>MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal)||b.avg-a.avg)}
+const cleanReview=r=>{const rating=Number(r&&r.rating),dish=str(r?.dish,60).trim();if(!Number.isInteger(rating)||rating<1||rating>5||!dish||!MEALS.includes(r.meal)||!validDate(r.day))return null;
+  return{day:r.day,meal:r.meal,dish,rating,comment:str(r.comment,280),name:str(r.name,40)||"Anonymous",tags:Array.isArray(r.tags)?r.tags.filter(t=>Object.hasOwn(TAGS,t)):[]}};
+const cleanProfile=u=>({name:str(u?.name,40),sugar:["yes","no"].includes(u?.sugar)?u.sugar:"",diet:["nonveg","veg","vegan","jain"].includes(u?.diet)?u.diet:"",avoid:ALLERGY.filter(a=>Array.isArray(u?.avoid)&&u.avoid.includes(a))});
+
+/* ---------- state ---------- */
+const KEY="foodsavepro.v2";
+const blank=()=>({profile:cleanProfile(),reviews:[],device:uid()+uid(),records:[],mess:[],pantry:[],goal:1500,prices:{"Rice":60,"Roti / Bread":45,"Vegetables":40,"Dal":120,"Fruit":80,"Other":60},factor:2.5,portions:Object.fromEntries(DISHES),theme:""});
+function sample(){const t=dayNum(today()),records=[],mess=[],pantry=[];
+  for(let i=41;i>=0;i--){const date=fromNum(t-i),w=.72+Math.floor(i/7)*.11;
+    [[0,180,0],[2,110,5],[i%2?3:1,70,1]].forEach(([c,g,r],j)=>records.push({id:uid(),date,meal:j?"Dinner":"Lunch",cat:CATS[c],grams:Math.round((g+(i*37+j*23)%60)*w),evidence:"sim",reason:REASONS[r],kind:r===5?"inedible":"avoidable",note:""}));
+    const diners=180+(i*29)%50;mess.push({id:uid(),date,meal:"Lunch",diners,prep:+(diners*.55).toFixed(1),left:+((6+(i*7)%9)*w).toFixed(1),saved:+(2*w).toFixed(1),plate:+((9+(i*5)%6)*w).toFixed(1),evidence:"sim"})}
+  [["Curd","400 g",1,"Fridge"],["Spinach","1 bunch",2,"Fridge"],["Bread","half loaf",4,"Shelf"],["Frozen peas","500 g",40,"Freezer"]].forEach(([name,qty,d,place])=>pantry.push({id:uid(),name,qty,date:fromNum(t+d),place,sim:true}));
+  return{records,mess,pantry}}
+function restoreState(o){const s=blank();if(!o||typeof o!=="object")throw new Error("bad");const arr=x=>Array.isArray(x)?x.filter(Boolean):[];
+  s.records=arr(o.records).map(cleanRec).filter(Boolean);
+  s.mess=arr(o.mess).map(m=>({id:uid(),date:m.date,meal:MEALS.includes(m.meal)?m.meal:"Lunch",diners:num(m.diners),prep:num(m.prep),left:num(m.left),saved:num(m.saved),plate:num(m.plate),evidence:EV[m.evidence]?m.evidence:"estimated",edited:m.edited===true})).filter(m=>validDate(m.date)&&!messError(m)&&[m.left,m.saved,m.plate].every(v=>v!==null));
+  s.pantry=arr(o.pantry).filter(p=>validDate(p.date)).map(p=>({id:uid(),name:str(p.name,60),qty:str(p.qty,30),date:p.date,place:["Fridge","Freezer","Shelf"].includes(p.place)?p.place:"Shelf",sim:!!p.sim}));
+  s.goal=num(o.goal)??s.goal;s.factor=num(o.factor,100)??s.factor;
+  for(const c of CATS)s.prices[c]=num(o.prices?.[c])??s.prices[c];for(const[d]of DISHES)s.portions[d]=num(o.portions?.[d],2000)??s.portions[d];
+  s.profile=cleanProfile(o.profile);s.reviews=arr(o.reviews).map(cleanReview).filter(Boolean);if(typeof o.device==="string"&&o.device.length>=8)s.device=o.device.slice(0,64);
+  s.theme=["light","dark"].includes(o.theme)?o.theme:"";return s}
+let S,canStore=true;
+try{const raw=localStorage.getItem(KEY);S=raw?restoreState(JSON.parse(raw)):Object.assign(blank(),sample())}catch(e){S=Object.assign(blank(),sample())}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false}render()}
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=g=>g>=1000?(g/1000).toFixed(2)+" kg":Math.round(g)+" g";
+const stat=(v,l)=>`<div class="card stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+let toastTimer;
+function toast(msg,undo){const t=$("toast"),b=t.querySelector("button");t.querySelector("span").textContent=msg;t.hidden=false;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,undo?8000:3500)}
+function removeWithUndo(key,filter,msg){const old=S[key];S[key]=old.filter(filter);const gone=old.filter(x=>!S[key].includes(x));save();toast(msg,()=>{S[key]=S[key].concat(gone);save()})}
+async function saveFile(name,data){const fail=()=>{$("fallback").hidden=false;$("fallbackText").value=data;$("fallback").scrollIntoView()};
+  if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(!d)return fail();try{await d.save({filename:name,data});toast("Saved "+name)}catch(e){e.code==="declined"?toast("Download cancelled"):fail()}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function copy(el){const done=()=>toast("Copied");const sel=()=>{el.focus();el.select();toast("Text selected. Copy it with your device.")};
+  if(!el.value)return toast("Nothing to copy yet");navigator.clipboard?navigator.clipboard.writeText(el.value).then(done,sel):sel()}
+const options=(el,list)=>el.innerHTML=list.map(x=>Array.isArray(x)?`<option value="${esc(x[0])}">${esc(x[1])}</option>`:`<option>${esc(x)}</option>`).join("");
+function bars(el,obj,unit=fmt){const e=Object.entries(obj).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),m=e.length?e[0][1]:1;
+  el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span><i style="width:${v/m*100}%"></i></span><em>${esc(unit(v))}</em></div>`).join(""):'<p class="mute">No data for this view yet.</p>'}
+function columns(el,data,keys){if(!data.length){el.innerHTML='<p class="mute">No data yet. Add an entry to see the chart.</p>';return}
+  const W=Math.max(300,el.clientWidth||700),H=220,L=44,B=22,max=Math.max(...data.map(d=>sum(keys,k=>d[k])),1);
+  const p=Math.pow(10,Math.floor(Math.log10(max))),top=Math.ceil(max/p*2)/2*p,y=v=>(H-B)-(v/top)*(H-B-10),step=(W-L)/data.length,bw=Math.max(2,Math.min(28,step-3));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Column chart">`;
+  for(const f of[0,.5,1])s+=`<line x1="${L}" x2="${W}" y1="${y(top*f)}" y2="${y(top*f)}" style="stroke:var(--line)"/><text x="${L-6}" y="${y(top*f)+4}" text-anchor="end">${+(top*f).toFixed(2)}</text>`;
+  const every=Math.ceil(data.length/(W/64));
+  data.forEach((d,i)=>{const x=L+i*step+(step-bw)/2;let base=0;keys.forEach((k,j)=>{const h=y(base)-y(base+d[k]),gap=j&&base?2:0;if(h>gap)s+=`<rect x="${x}" y="${y(base+d[k])}" width="${bw}" height="${h-gap}" rx="2" style="fill:var(--s${j+1})"/>`;base+=d[k]});
+    if(i%every===0)s+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(d.label)}</text>`;s+=`<rect data-i="${i}" x="${L+i*step}" y="0" width="${step}" height="${H-B}" style="fill:transparent"/>`});
+  el.innerHTML=s+"</svg><div class='tip' hidden></div>";
+  hover(el,data.map(d=>d.tip))}
+function hover(el,tips){const tip=el.querySelector(".tip");
+  const show=e=>{const i=e.target.dataset?.i;if(i===undefined){tip.hidden=true;return}tip.textContent=tips[i];tip.hidden=false;const r=el.getBoundingClientRect();tip.style.left=Math.max(0,Math.min(e.clientX-r.left+10,r.width-tip.offsetWidth))+"px";tip.style.top="4px"};
+  el.onpointermove=show;el.onpointerdown=show;el.onpointerleave=()=>tip.hidden=true}
+
+/* ---------- scopes ---------- */
+const hasReal=a=>a.some(r=>r.evidence!=="sim");
+function scoped(){let m=$("scope").value;if(m==="auto")m=hasReal(S.records)?"real":"sim";
+  let a=S.records.filter(r=>m==="all"||(m==="real"?r.evidence!=="sim":r.evidence===m));const d=+$("period").value;if(d){const from=fromNum(dayNum(today())-d+1);a=a.filter(r=>r.date>=from&&r.date<=today())}
+  return{a,label:{real:"measured and estimated records",measured:"measured records only",sim:"simulated records only",all:"all records, mixing real and simulated"}[m]}}
+const messData=()=>{const real=hasReal(S.mess);return S.mess.filter(m=>real?m.evidence!=="sim":true).sort((a,b)=>a.date.localeCompare(b.date))};
+function impactOf(a){const av=a.filter(r=>r.kind==="avoidable");return{kg:sum(av,r=>r.grams)/1000,cost:sum(av,r=>r.grams/1000*(S.prices[r.cat]||0)),co2:sum(av,r=>r.grams)/1000*S.factor}}
+const TIPS={"Leftovers":"Cook closer to demand and chill safe leftovers quickly.","Over-serving":"Serve a smaller first portion and allow seconds.","Over-cooking":"Use the mess planner and record actual attendance.","Did not like it":"Ask diners about the dish and offer a taste-size portion.","Spoilage":"Use the pantry list and move older items to the front.","Peels / trimmings":"Compost scraps and cook edible peels where it is safe.","Other / unknown":"Add a short note so the pattern becomes clear."};
+
+/* ---------- progress ---------- */
+const short=d=>d.slice(8)+"/"+d.slice(5,7);
+const signed=v=>v===null?"–":(v>0?"+":"")+v.toFixed(0)+"%";
+function trendLine(el,weeks,base){if(!weeks.length){el.innerHTML='<p class="mute">Your chart starts with your first entry.</p>';return}
+  const W=Math.max(300,el.clientWidth||700),H=230,L=46,R=24,T=22,B=24,top=Math.ceil(Math.max(...weeks.map(w=>w.avg),base?base.avg:0,1)*1.15/50)*50;
+  const x=i=>weeks.length===1?(L+W-R)/2:L+12+i*(W-L-R-12)/(weeks.length-1),y=v=>H-B-v/top*(H-B-T),pts=weeks.map((w,i)=>x(i)+","+y(w.avg)).join(" ");
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly average waste per logged day">`;
+  for(const f of[0,.5,1])s+=`<line x1="${L}" x2="${W}" y1="${y(top*f)}" y2="${y(top*f)}" style="stroke:var(--line)"/><text x="${L-6}" y="${y(top*f)+4}" text-anchor="end">${Math.round(top*f)} g</text>`;
+  if(base)s+=`<line x1="${L}" x2="${W}" y1="${y(base.avg)}" y2="${y(base.avg)}" style="stroke:var(--s2);stroke-width:2;stroke-dasharray:6 5"/>`;
+  s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(weeks.length-1)},${y(0)}" style="fill:var(--s1);opacity:.12"/><polyline points="${pts}" style="fill:none;stroke:var(--s1);stroke-width:2.5"/>`;
+  const every=Math.ceil(weeks.length/(W/62)),step=(W-L)/weeks.length;
+  weeks.forEach((w,i)=>{s+=`<circle cx="${x(i)}" cy="${y(w.avg)}" r="5" style="fill:${w.days<3?"var(--card)":"var(--s1)"};stroke:var(--s1);stroke-width:2"/>`;
+    if(i===weeks.length-1)s+=`<text x="${x(i)}" y="${y(w.avg)-11}" text-anchor="${weeks.length>1?"end":"middle"}" style="fill:var(--ink)">${Math.round(w.avg)} g</text>`;
+    if((weeks.length-1-i)%every===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${short(w.week)}</text>`;
+    s+=`<rect data-i="${i}" x="${x(i)-step/2}" y="0" width="${step}" height="${H-B}" style="fill:transparent"/>`});
+  el.innerHTML=s+"</svg><div class='tip' hidden></div>";hover(el,weeks.map(w=>`Week from ${w.week}\n${fmt(w.avg)} per day\n${w.days} day(s) logged`))}
+function renderProgress(mine,real){const p=progress(mine),shown=p.all.slice(-12),tag=real?"":"Simulated sample. ";
+  const msg=tag+(p.sinceStart===null?"Log at least 3 days in two different weeks to compare your progress.":Math.abs(p.sinceStart)<.5?"Your latest week is level with your starting week.":`Your latest comparable week is ${Math.abs(p.sinceStart).toFixed(0)}% ${p.sinceStart<0?"lower":"higher"} than your starting week.`);
+  $("progMsg").textContent=$("homeMsg").textContent=msg;
+  $("progStats").innerHTML=stat(signed(p.sinceStart),"against starting week")+stat(signed(p.sincePrev),"against week before")+stat(p.best?fmt(p.best.avg):"–",p.best?"best week, from "+short(p.best.week):"best week")+stat(p.run,"weeks of improvement in a row");
+  trendLine($("progChart"),shown,p.base);trendLine($("homeChart"),shown,p.base);
+  $("progBody").innerHTML=shown.slice().reverse().map(w=>`<tr><td>${w.week}</td><td>${w.days}${w.days<3?' <span class="chip warn">too few to compare</span>':""}</td><td>${fmt(w.total)}</td><td>${fmt(w.avg)}</td><td>${p.base&&w.days>=3&&p.base.avg?signed((w.avg-p.base.avg)/p.base.avg*100):"–"}</td></tr>`).join("")||'<tr><td colspan="5">No entries yet.</td></tr>';
+  const days=new Set(mine.map(r=>r.date)).size,st=streak(mine,today()),zero=Object.values(group(mine,"date")).filter(v=>v===0).length;
+  $("badges").innerHTML=[["First entry",mine.length,1],["7 days logged",days,7],["30 days logged",days,30],["7-day streak",st,7],["Zero-waste day",zero,1],["2 weeks improving",p.run,2]].map(([n,v,need])=>`<div class="stat"><b>${Math.min(v,need)}/${need}</b><span>${n}</span> <span class="chip ${v>=need?"good":""}">${v>=need?"Earned"+(real?"":" in sample"):"In progress"}</span></div>`).join("")}
+
+/* ---------- render ---------- */
+function render(){const now=today(),real=hasReal(S.records),mine=S.records.filter(r=>real?r.evidence!=="sim":true);
+  $("sampleBar").hidden=!(S.records.some(r=>r.evidence==="sim")||S.mess.some(r=>r.evidence==="sim")||S.pantry.some(p=>p.sim))||["#food","#profile"].includes(location.hash);$("storeBar").hidden=canStore;
+  // home
+  const last7=mine.filter(r=>r.date>fromNum(dayNum(now)-7)&&r.date<=now),wk=sum(mine.filter(r=>r.date>=weekStart(now)&&r.date<=now),r=>r.grams),top=Object.entries(group(last7,"cat")).sort((a,b)=>b[1]-a[1])[0];
+  $("scaleLabel").textContent=(real?"Your waste":"Simulated sample waste")+", last 7 days";$("scaleNum").textContent=fmt(sum(last7,r=>r.grams));
+  $("scaleSub").textContent=top&&top[1]?`Largest source: ${top[0]} (${fmt(top[1])})`:"No waste logged in this period.";
+  const use=S.pantry.filter(p=>expiryState(p.date,now)[1]==="Use first"),old=S.pantry.filter(p=>p.date<now);
+  $("homeStats").innerHTML=stat(streak(mine,now),"day logging streak")+stat(fmt(perDay(last7)),"average per logged day")+stat("₹"+Math.round(impactOf(last7).cost),"estimated avoidable cost, 7 days")+stat(use.length,"pantry items to use first");
+  const todo=[];if(!mine.some(r=>r.date===now))todo.push('<a href="#log">Log today\'s waste</a>, or record that nothing was wasted.');
+  if(use.length)todo.push(`<a href="#pantry">Use first:</a> ${esc(use.map(p=>p.name).join(", "))}.`);if(old.length)todo.push(`<a href="#pantry">Check past-date items:</a> ${esc(old.map(p=>p.name).join(", "))}.`);
+  if(top&&top[1])todo.push(`Try one change for ${esc(top[0].toLowerCase())} and <a href="#insights">compare before and after</a>.`);if(!real)todo.push("Weigh your first real item. Real records then replace the sample in summaries.");
+  $("todo").innerHTML=todo.map(t=>`<li>${t}</li>`).join("")||"<li>You are up to date.</li>";
+  if(document.activeElement!==$("goal"))$("goal").value=S.goal;$("goalBar").style.width=Math.min(100,S.goal?wk/S.goal*100:wk?100:0)+"%";$("goalBar").style.background=wk>S.goal?"var(--bad)":"";
+  $("goalText").textContent=`${fmt(wk)} of ${fmt(S.goal)} since Monday${real?"":" (simulated)"}. ${wk>S.goal?"Over the limit by "+fmt(wk-S.goal)+".":"Within the limit so far. Unlogged days are not counted."}`;
+  renderProgress(mine,real);renderFood();
+  // log
+  const q=$("fSearch").value.toLowerCase(),fe=$("fEv").value;const list=S.records.filter(r=>(!fe||r.evidence===fe)&&(r.cat+" "+r.reason+" "+r.note+" "+r.date).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  $("recCount").textContent=list.length;$("recBody").innerHTML=list.map(r=>`<tr><td>${r.date}</td><td>${r.meal}</td><td>${esc(r.cat)}</td><td>${r.grams}</td><td><span class="chip ${r.evidence==="sim"?"warn":""}">${EV[r.evidence]}</span></td><td>${esc(r.reason)}</td><td>${r.kind}</td><td>${esc(r.note)}${r.edited?' <span class="chip">edited</span>':""}</td><td><button class="alt small" data-edit="${r.id}">Edit</button></td></tr>`).join("")||'<tr><td colspan="9">No matching records. Add one above.</td></tr>';
+  // insights
+  const{a,label}=scoped(),days=[...new Set(a.map(r=>r.date))].sort(),byDay=group(a,"date"),total=sum(a,r=>r.grams),av=sum(a.filter(r=>r.kind==="avoidable"),r=>r.grams);
+  $("scopeNote").textContent="Showing "+label+".";
+  $("insStats").innerHTML=stat(fmt(total),"total logged")+stat(a.length,"records")+stat(fmt(perDay(a)),"average per logged day")+stat(total?Math.round(av/total*100)+"%":"–","avoidable share by weight");
+  columns($("trend"),days.slice(-45).map(d=>({label:d.slice(8)+"/"+d.slice(5,7),v:byDay[d],tip:d+"\n"+fmt(byDay[d])})),["v"]);
+  $("trendTable").innerHTML="<table><tr><th>Date</th><th>Grams</th></tr>"+days.map(d=>`<tr><td>${d}</td><td>${byDay[d]}</td></tr>`).join("")+"</table>";
+  bars($("byCat"),group(a,"cat"));bars($("byReason"),group(a,"reason"));bars($("byMeal"),group(a,"meal"));bars($("byEv"),Object.fromEntries(Object.entries(group(a,"evidence")).map(([k,v])=>[EV[k],v])));
+  const rs=Object.entries(group(a,"reason")).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  $("advice").innerHTML=rs.map(([k,v])=>`<li><b>${esc(k)}</b> (${Math.round(v/total*100)}%): ${esc(TIPS[k]||"")}</li>`).join("")||"<li>Log some waste to get suggestions.</li>";
+  if(!$("cutDate").value&&days.length)$("cutDate").value=days[Math.floor(days.length/2)];
+  const cut=$("cutDate").value,c=cut?compareAt(a,cut):null;
+  $("compare").innerHTML=c&&c.nb&&c.na?`<div class="grid three">${stat(fmt(c.before),`before, per day (${c.nb} days)`)}${stat(fmt(c.after),`from that date, per day (${c.na} days)`)}${stat(c.change===null?"–":(c.change>0?"+":"")+c.change.toFixed(1)+"%","change")}</div><p class="note">${c.nb<7||c.na<7?"Fewer than 7 logged days on one side, so treat this as very uncertain. ":""}${a.some(r=>r.evidence==="sim")?"This includes simulated data and says nothing about real impact. ":""}A difference alone does not show that your change caused it.</p>`:'<p class="mute">Records are needed on both sides of the date.</p>';
+  const im=impactOf(a);$("impact").innerHTML=stat(im.kg.toFixed(2)+" kg","avoidable waste")+stat("₹"+Math.round(im.cost),"estimated food cost")+stat(im.co2.toFixed(1)+" kg","CO₂e, rough estimate");
+  // mess
+  const m=messData(),dn=sum(m,x=>x.diners),pr=sum(m,x=>x.prep);
+  $("messStats").innerHTML=stat(m.length,hasReal(S.mess)?"real meal services":"simulated meal services")+stat(dn?Math.round(sum(m,x=>x.plate)*1000/dn)+" g":"–","plate waste per diner")+stat(pr?(sum(m,messWaste)/pr*100).toFixed(1)+"%":"–","of prepared food wasted")+stat(sum(m,x=>x.saved).toFixed(1)+" kg","leftover saved");
+  columns($("messChart"),m.slice(-30).map(x=>({label:x.date.slice(8)+"/"+x.date.slice(5,7),plate:x.plate,rest:x.left-x.saved,tip:`${x.date} ${x.meal}\nPlate ${x.plate} kg\nNot saved ${(x.left-x.saved).toFixed(1)} kg`})),["plate","rest"]);
+  $("messBody").innerHTML=m.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.meal}</td><td>${x.diners}</td><td>${x.prep}</td><td>${x.left}</td><td>${x.saved}</td><td>${x.plate}</td><td>${Math.round(x.plate*1000/x.diners)}</td><td>${EV[x.evidence]}${x.edited?' <span class="chip">edited</span>':""}</td><td><button class="alt small" data-medit="${x.id}">Edit</button></td></tr>`).join("")||'<tr><td colspan="10">No meals logged yet.</td></tr>';
+  renderPlan();
+  // pantry
+  $("panBody").innerHTML=S.pantry.slice().sort((x,y)=>x.date.localeCompare(y.date)).map(p=>{const[k,t]=expiryState(p.date,now);return`<tr><td>${esc(p.name)}${p.sim?' <span class="chip warn">sample</span>':""}</td><td>${esc(p.qty)}</td><td>${p.date}</td><td>${p.place}</td><td><span class="chip ${k}">${t}</span></td><td><button class="alt small" data-used="${p.id}">Used</button> <button class="danger small" data-waste="${p.id}">Wasted</button></td></tr>`}).join("")||'<tr><td colspan="6">Your pantry list is empty. Add an item above.</td></tr>';
+}
+function renderPlan(){const date=$("pDate").value||today(),f=forecast(messData(),$("pMeal").value,date);
+  $("forecast").textContent=f?`Forecast: ${f.diners} diners, from ${f.n} ${f.basis}${hasReal(S.mess)?"":" (simulated)"}.`:"No earlier services for this meal yet.";$("useForecast").disabled=!f;$("useForecast").dataset.n=f?f.diners:"";
+  const n=num($("pDiners").value)||0,b=num($("pBuffer").value,50)||0;let t=0;
+  for(const[d]of DISHES){const kg=planKg(n,S.portions[d],b);t+=kg;const out=$("out-"+DISHES.findIndex(x=>x[0]===d));out.textContent=kg.toFixed(1)}$("planTotal").textContent=t.toFixed(1)+" kg"}
+
+/* ---------- set up controls ---------- */
+const evList=Object.entries(EV);
+options($("rMeal"),MEALS);options($("rCat"),CATS);options($("rEv"),evList);options($("rReason"),REASONS);options($("fEv"),[["","All"],...evList]);options($("mMeal"),MEALS);options($("mEv"),evList);options($("pMeal"),MEALS);
+$("rMeal").value=$("mMeal").value=$("pMeal").value="Lunch";$("rDate").value=$("mDate").value=today();$("pDate").value=fromNum(dayNum(today())+1);$("rDate").max=$("mDate").max=today();
+$("planBody").innerHTML=DISHES.map(([d],i)=>`<tr><td>${d}</td><td><input type="number" min="0" max="2000" id="por-${i}" data-dish="${i}" value="${S.portions[d]}" aria-label="${d} grams per person" style="max-width:110px"></td><td id="out-${i}"></td></tr>`).join("");
+function priceInputs(){$("prices").innerHTML=CATS.map((c,i)=>`<label>${c} (₹/kg)<input type="number" min="0" id="price-${i}" data-cat="${i}" value="${S.prices[c]}"></label>`).join("")+`<label>kg CO₂e per kg<input type="number" min="0" step="0.1" id="factor" value="${S.factor}"></label>`}
+priceInputs();
+$("prices").addEventListener("input",e=>{const v=num(e.target.value);if(v===null)return;e.target.id==="factor"?S.factor=Math.min(v,100):S.prices[CATS[e.target.dataset.cat]]=v;save()});
+$("planBody").addEventListener("input",e=>{const v=num(e.target.value,2000);if(v===null)return;S.portions[DISHES[e.target.dataset.dish][0]]=v;save()});
+["pDate","pMeal","pDiners","pBuffer"].forEach(i=>$(i).addEventListener("input",renderPlan));
+$("useForecast").onclick=e=>{$("pDiners").value=e.target.dataset.n;renderPlan()};
+$("goal").addEventListener("input",()=>{const v=num($("goal").value);if(v!==null){S.goal=v;save()}});
+["scope","period","cutDate","fSearch","fEv"].forEach(i=>$(i).addEventListener("input",render));
+
+let editing=null;
+const formRec=()=>({date:$("rDate").value,meal:$("rMeal").value,cat:$("rCat").value,grams:$("rGrams").value,evidence:$("rEv").value,reason:$("rReason").value,kind:$("rKind").value,note:$("rNote").value.trim()});
+function endEdit(){editing=null;$("recTitle").textContent="Add a record";$("recSave").textContent="Add record";$("recCancel").hidden=true;$("rGrams").value="";$("rNote").value=""}
+$("recForm").addEventListener("submit",e=>{e.preventDefault();const r=cleanRec(formRec());if(!r||r.date>today())return toast("Check the date and grams.");
+  if(editing){const i=S.records.findIndex(x=>x.id===editing);if(i>=0){r.id=editing;r.edited=true;S.records[i]=r}else S.records.push(r)}else S.records.push(r);const was=editing;endEdit();save();toast(was?"Record updated":"Record added")});
+$("recCancel").onclick=endEdit;
+$("quick").innerHTML=[50,100,250,500].map(g=>`<button type="button" class="alt small" data-g="${g}">+${g} g</button>`).join("");
+$("quick").onclick=e=>{const g=e.target.dataset.g;if(!g)return;const r=cleanRec({...formRec(),grams:g});if(!r||r.date>today())return toast("Choose today or an earlier date.");S.records.push(r);save();toast(`Added ${g} g of ${r.cat}`,()=>{S.records=S.records.filter(x=>x!==r);save()})};
+$("zeroDay").onclick=()=>{const d=today();if(S.records.some(r=>r.date===d&&r.evidence!=="sim"))return toast("Today already has a record.");S.records.push(cleanRec({date:d,meal:$("rMeal").value,cat:"No waste",grams:0,evidence:"estimated",reason:"None"}));save();toast("Zero-waste day recorded")};
+$("recBody").onclick=e=>{const{edit}=e.target.dataset;
+  if(edit){const r=S.records.find(x=>x.id===edit);editing=edit;const none=r.cat==="No waste";
+    $("rDate").value=r.date;$("rMeal").value=r.meal;$("rCat").value=none?"Rice":r.cat;$("rGrams").value=r.grams;$("rEv").value=r.evidence;$("rReason").value=none?"Other / unknown":r.reason;$("rKind").value=r.kind;$("rNote").value=r.note;
+    $("recTitle").textContent="Edit record";$("recSave").textContent="Save changes";$("recCancel").hidden=false;$("recTitle").scrollIntoView({block:"center"})}};
+const recRows=()=>[["date","meal","food","grams","evidence","reason","type","note"],...S.records.map(r=>[r.date,r.meal,r.cat,r.grams,EV[r.evidence],r.reason,r.kind,r.note])];
+$("csvOut").onclick=()=>saveFile("foodsave-waste-log.csv",toCsv(recRows()));
+$("csvIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const{recs,skipped}=csvToRecords(await f.text());
+  const key=r=>[r.date,r.meal,r.cat,r.grams,r.evidence,r.reason,r.note].join("|"),have=new Set(S.records.map(key)),add=recs.filter(r=>!have.has(key(r)));S.records=S.records.concat(add);save();toast(`Imported ${add.length}. Skipped ${skipped} invalid and ${recs.length-add.length} duplicate rows.`)};
+$("loadSample").onclick=()=>{const s=sample();for(const k of["records","mess"])S[k]=S[k].filter(x=>x.evidence!=="sim").concat(s[k]);S.pantry=S.pantry.filter(p=>!p.sim).concat(s.pantry);save();toast("Sample data loaded and labelled as simulated")};
+$("removeSample").onclick=()=>{const old={records:S.records,mess:S.mess,pantry:S.pantry};S.records=S.records.filter(x=>x.evidence!=="sim");S.mess=S.mess.filter(x=>x.evidence!=="sim");S.pantry=S.pantry.filter(p=>!p.sim);$("cutDate").value="";save();toast("Sample data removed",()=>{Object.assign(S,old);save()})};
+
+let messEditing=null;
+const MF={mDate:"date",mMeal:"meal",mDiners:"diners",mPrep:"prep",mLeft:"left",mSaved:"saved",mPlate:"plate",mEv:"evidence"};
+function endMessEdit(){messEditing=null;$("messSave").textContent="Add meal";$("messCancel").hidden=true;["mDiners","mPrep","mLeft","mPlate"].forEach(i=>$(i).value="");$("mSaved").value=0;$("mDate").value=today();$("messErr").hidden=true}
+$("messCancel").onclick=endMessEdit;
+$("messBody").onclick=e=>{const m=S.mess.find(x=>x.id===e.target.dataset.medit);if(!m)return;messEditing=m.id;for(const i in MF)$(i).value=m[MF[i]];$("messSave").textContent="Save changes";$("messCancel").hidden=false;$("messForm").scrollIntoView({block:"center"})};
+$("messForm").addEventListener("submit",e=>{e.preventDefault();const v=i=>num($(i).value)??-1,m={id:uid(),date:$("mDate").value,meal:$("mMeal").value,diners:v("mDiners"),prep:v("mPrep"),left:v("mLeft"),saved:v("mSaved"),plate:v("mPlate"),evidence:$("mEv").value};
+  const err=!validDate(m.date)?"Enter a date.":messError(m);$("messErr").hidden=!err;$("messErr").textContent=err;if(err)return;const i=S.mess.findIndex(x=>x.id===messEditing),was=i>=0;if(was){m.id=messEditing;m.edited=true;S.mess[i]=m}else S.mess.push(m);endMessEdit();save();toast(was?"Meal updated":"Meal added")});
+$("messCsv").onclick=()=>saveFile("foodsave-mess-log.csv",toCsv([["date","meal","diners","prepared_kg","leftover_kg","saved_kg","plate_kg","evidence"],...S.mess.map(m=>[m.date,m.meal,m.diners,m.prep,m.left,m.saved,m.plate,EV[m.evidence]])]));
+
+$("panForm").addEventListener("submit",e=>{e.preventDefault();const name=$("iName").value.trim();if(!name||!validDate($("iDate").value))return toast("Enter a name and date.");S.pantry.push({id:uid(),name,qty:$("iQty").value.trim(),date:$("iDate").value,place:$("iPlace").value,sim:false});e.target.reset();save();toast("Item added")});
+$("panBody").onclick=e=>{const{used,waste}=e.target.dataset,id=used||waste;if(!id)return;const p=S.pantry.find(x=>x.id===id);removeWithUndo("pantry",x=>x.id!==id,used?"Marked as used":"Removed. Now enter the weight.");
+  if(waste){location.hash="log";$("rDate").value=today();$("rCat").value="Other";$("rReason").value="Spoilage";$("rEv").value=p.sim?"sim":"estimated";$("rNote").value=p.name;setTimeout(()=>$("rGrams").focus(),50)}};
+
+const HAVE=["Rice","Roti","Dal","Vegetables","Bread","Ripe fruit","Curd"];
+const IDEAS=[["Lemon or vegetable rice",["Rice"]],["Curd rice",["Rice","Curd"]],["Roti wrap with vegetables",["Roti","Vegetables"]],["Roti upma",["Roti"]],["Dal paratha dough",["Dal"]],["Dal and vegetable soup",["Dal","Vegetables"]],["Vegetable pulao",["Rice","Vegetables"]],["Bread upma",["Bread"]],["Vegetable toast",["Bread","Vegetables"]],["Fruit and curd bowl",["Ripe fruit","Curd"]],["Fruit smoothie",["Ripe fruit"]]];
+$("ingr").innerHTML=HAVE.map((h,i)=>`<label class="check"><input type="checkbox" id="in-${i}" value="${h}">${h}</label>`).join("");
+function ideas(){const h=[...$("ingr").querySelectorAll(":checked")].map(x=>x.value);const m=IDEAS.filter(([,n])=>n.every(x=>h.includes(x)));$("recipes").innerHTML=h.length?m.map(([t,n])=>`<li><b>${t}</b>, using ${n.join(" and ").toLowerCase()}</li>`).join("")||"<li>No match yet. Select another item.</li>":""}
+$("ingr").onchange=ideas;
+
+function runScreen(){const type=$("sType").value;document.querySelectorAll("[data-for]").forEach(el=>el.hidden=el.dataset.for!==type);
+  const r=screen({type,plate:$("sPlate").checked,spoil:$("sSpoil").checked,hot:$("sHot").checked,room:num($("sRoom").value)??NaN,days:num($("sDays").value)??NaN,exp:$("sExp").value},today());
+  $("verdict").className="verdict "+(r.ok?"good":"bad");$("verdict").textContent=r.ok?`Passes this basic screen. ${r.why} Keep it covered and cold or hot, and let the recovery group decide.`:`Do not donate. ${r.why}`;message(r.ok)}
+function message(ok){const v=i=>$(i).value.trim()||"[add]";$("dMsg").value=ok?`Hello, we have surplus food available for pickup.\nFood: ${v("dFood")}\nAmount: ${v("dQty")}\nPrepared at: ${v("dTime").replace("T"," ")}\nStorage: ${v("dStore")}\nAllergens: ${v("dAllergy")}\nPickup: ${v("dPlace")}\nContact: ${v("dContact")}\nPlease confirm whether you can accept it and by what time.`:"";$("copyMsg").disabled=!ok}
+$("v-share").addEventListener("input",runScreen);$("copyMsg").onclick=()=>copy($("dMsg"));
+
+function makeReport(){const{a,label}=scoped(),im=impactOf(a),days=[...new Set(a.map(r=>r.date))].sort();const lines=(o)=>Object.entries(o).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`- ${EV[k]||k}: ${fmt(v)}`).join("\n")||"- No data";
+  return`# FoodSave evidence report\nCreated: ${today()}\nData: ${label}\nPeriod: ${days.length?days[0]+" to "+days[days.length-1]:"no records"}\n\n## Summary\n- Records: ${a.length}\n- Logged days: ${days.length}\n- Total: ${fmt(sum(a,r=>r.grams))}\n- Average per logged day: ${fmt(perDay(a))}\n\n## By food\n${lines(group(a,"cat"))}\n\n## By reason\n${lines(group(a,"reason"))}\n\n## By evidence type\n${lines(group(a,"evidence"))}\n\n## Estimates based on assumptions\n- Avoidable waste: ${im.kg.toFixed(2)} kg\n- Food cost: Rs ${Math.round(im.cost)}\n- Emissions: ${im.co2.toFixed(1)} kg CO2e at ${S.factor} per kg\n\n## Limitations\n- Simulated records are test data, not measurements.\n- National research figures are not included in these totals.\n- Unlogged days are unknown, not zero.\n- No reduction impact has been validated.\n`}
+$("makeReport").onclick=()=>$("report").value=makeReport();$("copyReport").onclick=()=>copy($("report"));$("dlReport").onclick=()=>{$("report").value=makeReport();saveFile("foodsave-report.md",$("report").value)};
+
+function est(){const p=Math.max(1,num($("eP").value)||1),d=+$("eD").value,r=+$("eR").value,kg=estimate(p,d);$("eRv").textContent=r+"%";$("eOut").innerHTML=stat(kg.toFixed(1)+" kg","scenario estimate")+stat(reduction(kg,r).toFixed(1)+" kg","hypothetical reduction")+stat((kg*(1-r/100)).toFixed(1)+" kg","remaining in scenario")}
+["eP","eD","eR"].forEach(i=>$(i).addEventListener("input",est));
+bars($("sectors"),{"Households (60%)":631,"Food service (28%)":290,"Retail (12%)":131},v=>v+" Mt");
+
+const QUIZ=[["The 55 kg figure describes…",["A Bennett hostel student","An estimated average for Indian households, per person","Food lost on farms"],1],["Which sector wasted the most in 2022?",["Households","Retail","Food service"],0],["Cooked food has sat out for 3 hours. What should you do?",["Donate it quickly","Do not donate it","Add spices and reheat"],1],["Waste fell after your change. This shows…",["The change definitely worked","A difference that may have several causes","Nothing was measured"],1],["The best way to handle surplus is to…",["Prevent it","Compost it","Send it to landfill"],0],["A record you guessed without a scale should be labelled…",["Measured","Estimated","Simulated"],1]];
+$("quiz").innerHTML=QUIZ.map(([q,o],i)=>`<fieldset style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:700">${i+1}. ${q}</legend>${o.map((t,j)=>`<label class="check" style="font-weight:400"><input type="radio" style="width:auto" name="q${i}" id="q${i}-${j}" value="${j}">${t}</label>`).join("")}</fieldset>`).join("")+'<p id="score" class="chip" role="status">Answer to see your score.</p>';
+$("quiz").onchange=()=>{let right=0,done=0;QUIZ.forEach(([,,k],i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);if(c){done++;if(+c.value===k)right++}});$("score").textContent=`${right} correct of ${done} answered`};
+
+/* ---------- profile and meal ratings ---------- */
+const istDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const shared=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(SHARED.url)&&SHARED.key&&!SHARED.key.startsWith("sb_secret_");
+const API=SHARED.url.replace(/\/$/,"")+"/rest/v1/reviews";
+let feed=[],feedState=shared?"loading":"ready";
+const todaysReviews=()=>(shared?feed:S.reviews).filter(r=>r.day===istDay());
+async function loadFeed(){if(!shared)return renderFood();
+  try{const res=await fetch(`${API}?select=day,meal,dish,rating,comment,name,tags&day=eq.${istDay()}&order=created_at.desc&limit=500`,{headers:{apikey:SHARED.key}});if(!res.ok)throw new Error(res.status);feed=(await res.json()).map(cleanReview).filter(Boolean);feedState="ready"}catch(e){feedState="error"}renderFood()}
+function renderFood(){$("foodDay").textContent=istDay();
+  $("foodMode").textContent=shared?"Ratings are shared. Everyone using this site can see what you post.":"Sharing is not switched on yet. Ratings you add are visible only on this device.";
+  const list=todaysReviews(),dishes=summarise(list);
+  $("foodStatus").textContent=feedState==="loading"?"Loading ratings…":feedState==="error"?"Could not load shared ratings. Check your connection and press Refresh.":list.length?`${list.length} rating${list.length>1?"s":""} so far.`:"No ratings yet today. Be the first.";
+  $("dishList").innerHTML=dishes.map(d=>`<option value="${esc(d.dish)}"></option>`).join("");
+  $("foodList").innerHTML=dishes.map(d=>`<article class="card"><div class="row"><h3 style="margin-right:auto;overflow-wrap:anywhere">${esc(d.dish)}</h3><span class="chip">${d.meal}</span></div>
+    <div><span style="font:600 1.6rem var(--fm)">${d.avg.toFixed(1)}</span> <span style="color:var(--s2)" aria-hidden="true">${"★".repeat(Math.round(d.avg))}${"☆".repeat(5-Math.round(d.avg))}</span> <span class="mute">out of 5, ${d.n} rating${d.n>1?"s":""}</span></div>
+    <div class="row">${d.tags.map(t=>`<span class="chip">${TAGS[t]}</span>`).join("")}</div>
+    ${dishWarnings(S.profile,d.tags,d.dish).map(w=>`<div class="verdict bad">Caution for you: ${esc(w)}</div>`).join("")}
+    ${d.comments.slice(0,5).map(c=>`<p style="overflow-wrap:anywhere"><b>${esc(c.name)}</b> (${c.rating}/5): ${esc(c.text)}</p>`).join("")}
+    ${d.comments.length>5?`<details><summary>${d.comments.length-5} more comments</summary>${d.comments.slice(5).map(c=>`<p style="overflow-wrap:anywhere"><b>${esc(c.name)}</b> (${c.rating}/5): ${esc(c.text)}</p>`).join("")}</details>`:""}</article>`).join("")}
+options($("vMeal"),MEALS);{const h=new Date().getHours();$("vMeal").value=h<11?"Breakfast":h<16?"Lunch":h<18?"Snack":"Dinner"}
+$("vTags").insertAdjacentHTML("beforeend",Object.entries(TAGS).map(([k,v])=>`<label class="check"><input type="checkbox" id="tag-${k}" value="${k}">${v}</label>`).join(""));
+$("revForm").addEventListener("submit",async e=>{e.preventDefault();const r=cleanReview({day:istDay(),meal:$("vMeal").value,dish:$("vDish").value,rating:$("vRating").value,comment:$("vComment").value.trim(),name:$("vName").value.trim(),tags:[...$("vTags").querySelectorAll(":checked")].map(x=>x.value)});
+  if(!r)return toast("Enter a dish and choose a rating.");const dup="You already rated this dish for this meal today.",done=()=>{["vDish","vRating","vComment"].forEach(i=>$(i).value="");$("vTags").querySelectorAll("input").forEach(x=>x.checked=false);toast("Rating posted")};
+  if(!shared){if(S.reviews.some(x=>x.day===r.day&&x.meal===r.meal&&x.dish.toLowerCase()===r.dish.toLowerCase()))return toast(dup);S.reviews.unshift(r);done();return save()}
+  $("revSend").disabled=true;try{const res=await fetch(API,{method:"POST",headers:{apikey:SHARED.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({...r,device:S.device})});
+    if(res.status===409)toast(dup);else if(!res.ok)throw new Error(res.status);else{done();await loadFeed()}}catch(x){toast("Could not post. Your text is still here, so try again.")}$("revSend").disabled=false});
+$("foodRefresh").onclick=loadFeed;
+setInterval(()=>{if(shared&&!document.hidden&&!$("v-food").hidden)loadFeed()},60000);
+$("uAllergy").insertAdjacentHTML("beforeend",ALLERGY.map(a=>`<label class="check"><input type="checkbox" id="avoid-${a}" value="${a}">${TAGS[a]}</label>`).join(""));
+function profileText(){const u=S.profile,p=[];if(u.sugar==="yes")p.push("sweet dishes will show a caution");if(u.avoid.length)p.push("dishes tagged "+u.avoid.join(", ")+" will show a caution");if(["veg","vegan","jain"].includes(u.diet))p.push("non-veg dishes will show a caution");
+  $("profSummary").textContent=p.length?"Saved. On Today's food, "+p.join("; ")+".":"No cautions are switched on."}
+function fillProfile(){const u=S.profile;$("uName").value=u.name;$("uSugar").value=u.sugar;$("uDiet").value=u.diet;ALLERGY.forEach(a=>$("avoid-"+a).checked=u.avoid.includes(a));$("vName").value=u.name;profileText()}
+$("v-profile").addEventListener("input",()=>{S.profile=cleanProfile({name:$("uName").value,sugar:$("uSugar").value,diet:$("uDiet").value,avoid:ALLERGY.filter(a=>$("avoid-"+a).checked)});$("vName").value=S.profile.name;profileText();save()});
+fillProfile();
+
+/* ---------- self tests ---------- */
+function runTests(){const R=(date,grams)=>({date,grams});const M={diners:10,prep:20,left:3,saved:1,plate:2};const base={type:"cooked",room:1,days:0};
+  const T=[["1 person for 365 days","55",estimate(1,365)],["10 people for 365 days","550",estimate(10,365)],["20% of 550 kg","110",reduction(550,20)],["100 diners × 180 g + 5%","18.9",+planKg(100,180,5).toFixed(2)],
+  ["Average per logged day","150",perDay([R("2026-01-01",100),R("2026-01-01",100),R("2026-01-02",100)])],["Before/after change","-50",compareAt([R("2026-01-01",200),R("2026-01-02",100)],"2026-01-02").change],
+  ["Streak of 3 days","3",streak([R("2026-02-27",1),R("2026-02-28",1),R("2026-03-01",1)],"2026-03-01")],["Week starts Monday","2026-11-23",weekStart("2026-11-28")],["Impossible date rejected","false",validDate("2026-02-30")],
+  ["Mess waste","4",messWaste(M)],["Saved above leftover rejected","true",messError({...M,saved:4})!==""],["Forecast average","110",forecast([{date:"2026-01-01",meal:"Lunch",diners:100},{date:"2026-01-02",meal:"Lunch",diners:120}],"Lunch","2026-01-03").diners],
+  ["Expiry in 2 days","Use first",expiryState("2026-01-03","2026-01-01")[1]],["Cooked food out 1 hour","true",screen(base,"2026-01-01").ok],["Hot weather, out 1.5 hours","false",screen({...base,room:1.5,hot:true},"2026-01-01").ok],["Plate leftovers","false",screen({...base,plate:true},"2026-01-01").ok],
+  ["CSV quotes round trip",'a,"b"',parseCsv(toCsv([['a,"b"']]))[0][0]],["CSV formula neutralised","'=1+1",csvCell("=1+1")],["Sugar caution for kheer","1",dishWarnings({sugar:"yes",diet:"",avoid:[]},[],"Rice kheer").length],["Sweet corn is not flagged","0",dishWarnings({sugar:"yes",diet:"",avoid:[]},[],"Sweet corn soup").length],
+  ["Average dish rating","3",summarise([5,1].map(rating=>({meal:"Lunch",dish:"Dal",rating,tags:[],comment:""})))[0].avg],
+  ["Weekly average per logged day","150",weekly([{date:"2026-11-23",grams:100},{date:"2026-11-24",grams:200}])[0].avg],["Progress against starting week","-50",progress([2,3,4,9,10,11].map(d=>({date:`2026-11-${String(d).padStart(2,"0")}`,grams:d<9?200:100}))).sinceStart],
+  ["Simulated label survives import","sim",csvToRecords("date,grams,evidence\n2026-01-01,5,Simulated").recs[0].evidence],["Negative grams rejected","1",csvToRecords("date,grams\n2026-01-01,-5").skipped]];
+  return T.map(([name,exp,act])=>({name,exp,act:String(act),pass:String(act)===exp}))}
+let tests=[];try{tests=runTests()}catch(e){tests=[{name:"Test runner",exp:"runs",act:e.message,pass:false}]}
+$("testSum").textContent=`${tests.filter(t=>t.pass).length} of ${tests.length} passed`;
+$("testBody").innerHTML=tests.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.exp)}</td><td>${esc(t.act)}</td><td><span class="chip ${t.pass?"good":"bad"}">${t.pass?"Pass":"Fail"}</span></td></tr>`).join("");
+$("dlTests").onclick=()=>saveFile("foodsave-test-results.csv",toCsv([["test","expected","actual","result","run_date"],...tests.map(t=>[t.name,t.exp,t.act,t.pass?"Pass":"Fail",today()])]));
+
+$("backup").onclick=()=>saveFile("foodsave-backup.json",JSON.stringify(S,null,1));
+const KEYS={records:r=>[r.date,r.meal,r.cat,r.grams,r.evidence,r.reason,r.note],mess:m=>[m.date,m.meal,m.diners,m.prep,m.left,m.saved,m.plate,m.evidence],pantry:p=>[p.name,p.qty,p.date,p.place]};
+function merge(list,extra,key){const k=x=>JSON.stringify(key(x)),have=new Set(list.map(k));return list.concat(extra.filter(x=>!have.has(k(x))))}
+$("restore").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.records))throw 0;const b=restoreState(o);let n=0;for(const k in KEYS){const was=S[k].length;S[k]=merge(S[k],b[k],KEYS[k]);n+=S[k].length-was}if(JSON.stringify(S.profile)===JSON.stringify(cleanProfile()))S.profile=b.profile;S.reviews=merge(S.reviews,b.reviews,r=>[r.day,r.meal,r.dish.toLowerCase()]);fillProfile();save();toast(`Backup restored. Added ${n} missing entries.`)}catch(x){toast("That file is not a FoodSave backup.")}};
+function syncPortions(){DISHES.forEach(([d],i)=>$("por-"+i).value=S.portions[d])}
+
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme}
+$("themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");S.theme=cur==="dark"?"light":"dark";applyTheme();save()};
+
+const VIEWS=["home","food","profile","progress","log","insights","mess","pantry","share","learn","project"];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"home";VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);$("fallback").hidden=true;if(v==="food")loadFeed();
+  document.querySelectorAll("#tabs a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));render();window.scrollTo(0,0)}
+addEventListener("hashchange",route);let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(render,150)});
+applyTheme();est();runScreen();route();
+</script>
+</body>
+</html>
